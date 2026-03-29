@@ -1,0 +1,393 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Light mode */
+  --bg-primary: #F5F0E8;
+  --bg-card: #FDFAF4;
+  --bg-input: #FFFFFF;
+  --text-primary: #1A1A1A;
+  --text-secondary: #6B6B6B;
+  --text-muted: #9CA3AF;
+  --border: #E5E7EB;
+  --border-hover: #D1C9B4;
+  --sidebar-bg: #1A2744;
+  --sidebar-text: #FFFFFF;
+  --sidebar-hover: rgba(255, 255, 255, 0.1);
+  --sidebar-active: rgba(166, 124, 82, 0.25);
+  --gold: #A67C52;
+  --gold-light: #C9A86C;
+  --forest: #2C5F2E;
+  --forest-light: #3D7A40;
+  --shadow: rgba(26, 39, 68, 0.08);
+  --shadow-hover: rgba(26, 39, 68, 0.14);
+  --navy: #1A2744;
+  --navy-light: #253560;
+}
+
+.dark {
+  /* Dark mode */
+  --bg-primary: #0F1826;
+  --bg-card: #1A2744;
+  --bg-input: #243357;
+  --text-primary: #F0EBE0;
+  --text-secondary: #B0A898;
+  --text-muted: #6B7280;
+  --border: #2D3E5C;
+  --border-hover: #3D5278;
+  --sidebar-bg: #0B1220;
+  --sidebar-text: #F0EBE0;
+  --sidebar-hover: rgba(255, 255, 255, 0.07);
+  --sidebar-active: rgba(166, 124, 82, 0.3);
+  --gold: #C9A86C;
+  --gold-light: #DFC18E;
+  --forest: #3D7A40;
+  --forest-light: #4D9351;
+  --shadow: rgba(0, 0, 0, 0.3);
+  --shadow-hover: rgba(0, 0, 0, 0.45);
+  --navy: #253560;
+  --navy-light: #3D5278;
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    @apply font-sans;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 3px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--border-hover);
+  }
+}
+
+@layer components {
+  .card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 2px 12px var(--shadow);
+    transition: box-shadow 0.2s ease;
+  }
+
+  .card:hover {
+    box-shadow: 0 8px 24px var(--shadow-hover);
+  }
+
+  .btn-primary {
+    @apply px-4 py-2 rounded-xl font-medium text-sm transition-all duration-200 text-white inline-flex items-center gap-2;
+    background-color: var(--navy);
+  }
+
+  .btn-primary:hover {
+    background-color: var(--navy-light);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(26, 39, 68, 0.3);
+  }
+
+  .btn-secondary {
+    @apply px-4 py-2 rounded-xl font-medium text-sm transition-all duration-200 inline-flex items-center gap-2;
+    background-color: var(--bg-input);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--border-hover);
+    background-color: var(--bg-card);
+  }
+
+  .btn-danger {
+    @apply px-4 py-2 rounded-xl font-medium text-sm transition-all duration-200 text-white inline-flex items-center gap-2;
+    background-color: #E74C3C;
+  }
+
+  .btn-danger:hover {
+    background-color: #c0392b;
+    transform: translateY(-1px);
+  }
+
+  .input-field {
+    @apply w-full px-3 py-2.5 rounded-xl text-sm transition-all duration-200 outline-none;
+    background-color: var(--bg-input);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+  }
+
+  .input-field::placeholder {
+    color: var(--text-muted);
+  }
+
+  .input-field:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(166, 124, 82, 0.12);
+  }
+
+  select.input-field {
+    @apply pr-10 cursor-pointer appearance-none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23A67C52' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1rem;
+  }
+
+  .label {
+    @apply block text-xs font-medium mb-1.5;
+    color: var(--text-secondary);
+  }
+
+  .table-row {
+    @apply border-b transition-colors duration-150;
+    border-color: var(--border);
+  }
+
+  .table-row:hover {
+    background-color: var(--bg-primary);
+  }
+
+  .sidebar-link {
+    @apply flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 cursor-pointer;
+    color: var(--sidebar-text);
+  }
+
+  .sidebar-link:hover {
+    background-color: var(--sidebar-hover);
+  }
+
+  .sidebar-link.active {
+    background-color: var(--sidebar-active);
+    border-left: 3px solid var(--gold);
+    padding-left: calc(0.75rem - 3px);
+  }
+
+  .page-title {
+    @apply text-2xl font-display font-semibold;
+    color: var(--text-primary);
+  }
+
+  .section-title {
+    @apply text-lg font-display font-semibold;
+    color: var(--text-primary);
+  }
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes countUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.4s ease forwards;
+}
+
+.animate-slide-in {
+  animation: slideIn 0.3s ease forwards;
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.2s ease forwards;
+}
+
+.animate-count-up {
+  animation: countUp 0.5s ease forwards;
+}
+
+/* Stagger children */
+.stagger-children>*:nth-child(1) {
+  animation-delay: 0ms;
+}
+
+.stagger-children>*:nth-child(2) {
+  animation-delay: 80ms;
+}
+
+.stagger-children>*:nth-child(3) {
+  animation-delay: 160ms;
+}
+
+.stagger-children>*:nth-child(4) {
+  animation-delay: 240ms;
+}
+
+.stagger-children>*:nth-child(5) {
+  animation-delay: 320ms;
+}
+
+.stagger-children>*:nth-child(6) {
+  animation-delay: 400ms;
+}
+
+/* Print Styles */
+@media print {
+
+  /* COMPLETE UI MASKING */
+  aside,
+  nav,
+  header,
+  button,
+  .no-print,
+  .toaster,
+  [role="status"] {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  /* RESET LAYOUT */
+  body,
+  html {
+    background-color: white !important;
+    height: auto !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 210mm;
+    /* A4 width */
+  }
+
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    width: 100% !important;
+    display: block !important;
+  }
+
+  .card {
+    box-shadow: none !important;
+    border: none !important;
+    background: transparent !important;
+  }
+
+  /* SHOW PRINT TEMPLATE ONLY */
+  #print-order-content {
+    display: block !important;
+    visibility: visible !important;
+    position: relative !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 10mm !important;
+    min-height: 297mm;
+    /* A4 height */
+  }
+
+  /* HIDE EVERYTHING ELSE UNDER MAIN */
+  main>*:not(#print-order-content) {
+    display: none !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}
+
+@page {
+  size: A4;
+  margin: 0;
+}
+
+/* Print Styles */
+@media print {
+
+  /* Hide typical UI elements */
+  aside,
+  nav,
+  header,
+  button,
+  .no-print {
+    display: none !important;
+  }
+
+  /* Reset layout for print */
+  body,
+  html {
+    background-color: white !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  main {
+    padding: 0 !important;
+    margin: 10px !important;
+    overflow: visible !important;
+  }
+
+  /* Show the print-only component */
+  #print-order-content {
+    display: block !important;
+    visibility: visible !important;
+  }
+
+  /* Hide everything else under main when printing */
+  main>*:not(#print-order-content) {
+    display: none !important;
+  }
+}
