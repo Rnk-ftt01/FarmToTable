@@ -11,8 +11,10 @@ import { format } from 'date-fns'
 interface Escalation {
     id: number
     customer_id: number
+    phone_number: string | null
     reason: string
-    salesman_notified: string
+    salesman_notified: boolean | null | string
+    conversation_snapshot: any[] | null
     resolved: boolean
     created_at: string
     customers: {
@@ -75,18 +77,27 @@ export default function EscalationsPage() {
         setSnapshotOpen(true)
         setLoadingMessages(true)
 
-        // Fetch last 10 messages for this customer
+        // Try to use snapshot from the escalation record first
+        if (escalation.conversation_snapshot && Array.isArray(escalation.conversation_snapshot)) {
+            setMessages(escalation.conversation_snapshot)
+            setLoadingMessages(false)
+            return
+        }
+
+        // Fallback: Fetch from conversation_state
         const { data, error } = await supabase
-            .from('message_log')
-            .select('*')
-            .eq('customer_id', escalation.customer_id)
-            .order('created_at', { ascending: false })
-            .limit(10)
+            .from('conversation_state')
+            .select('conversation_history')
+            .eq('phone_number', escalation.phone_number || escalation.customers?.phone_number)
+            .single()
 
         if (error) {
-            toast.error('Failed to load conversation snapshot')
+            if (error.code !== 'PGRST116') {
+                console.error('Failed to load conversation history:', error)
+            }
+            setMessages([])
         } else {
-            setMessages((data ?? []).reverse())
+            setMessages(data?.conversation_history ?? [])
         }
         setLoadingMessages(false)
     }
@@ -163,7 +174,9 @@ export default function EscalationsPage() {
                                         </div>
 
                                         <div className="text-xs text-secondary">
-                                            Salesman Notified: <span className="font-bold text-primary">{item.salesman_notified || 'None'}</span>
+                                            Salesman Notified: <span className="font-bold text-primary">
+                                                {item.salesman_notified === true ? 'Yes' : item.salesman_notified === false ? 'No' : (item.salesman_notified || 'None')}
+                                            </span>
                                         </div>
                                     </div>
 
@@ -204,17 +217,26 @@ export default function EscalationsPage() {
                     ) : (
                         <div className="flex flex-col gap-3">
                             {messages.map((m, i) => {
-                                const isUser = m.direction === 'inbound'
+                                // Map different possible formats to a standard rendering
+                                // Determine if this is a CUSTOMER message (User)
+                                const role = String(m.direction || m.role || m.sender || '').toLowerCase()
+                                const isUser = ['inbound', 'user', 'customer', 'human', 'client'].includes(role)
+
+                                const text = m.message_text || m.content || m.text || m.message
+                                const time = m.created_at || m.timestamp || m.time
+
                                 return (
                                     <div key={i} className={`flex ${isUser ? 'justify-start' : 'justify-end'}`}>
                                         <div className={`max-w-[85%] p-3 rounded-2xl text-xs shadow-sm ${isUser
-                                                ? 'bg-card border border-border text-primary rounded-tl-none'
-                                                : 'bg-forest text-white rounded-tr-none'
+                                            ? 'bg-forest text-white rounded-tl-none' // Customer: Green, Left
+                                            : 'bg-card border border-border text-primary rounded-tr-none' // Farmy: White, Right
                                             }`}>
-                                            <p className="whitespace-pre-wrap">{m.message_text}</p>
-                                            <p className={`text-[9px] mt-1.5 opacity-60 ${isUser ? 'text-right' : 'text-left'}`}>
-                                                {format(new Date(m.created_at), 'HH:mm')}
-                                            </p>
+                                            <p className="whitespace-pre-wrap">{text}</p>
+                                            {time && (
+                                                <p className={`text-[9px] mt-1.5 opacity-60 ${isUser ? 'text-left' : 'text-right'}`}>
+                                                    {format(new Date(time), 'HH:mm')}
+                                                </p>
+                                            )}
                                         </div>
                                     </div>
                                 )
