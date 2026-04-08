@@ -9,6 +9,7 @@ interface OrderItem {
         product_description: string
         uom: string
         category: string
+        categories: { category_name: string } | null
     } | null
 }
 
@@ -145,7 +146,7 @@ export default function OrderPrintTemplate({ order }: { order: Order }) {
                             <td className="border border-slate-300 p-3 text-center text-black font-medium">{index + 1}</td>
                             <td className="border border-slate-300 p-4 font-bold text-base px-5 leading-relaxed text-black">{item.products?.product_description}</td>
                             <td className="border border-slate-300 p-3 text-center font-bold text-base text-black">{item.products?.uom}</td>
-                            <td className="border border-slate-300 p-3 text-center text-black text-base font-bold">{item.products?.category}</td>
+                            <td className="border border-slate-300 p-3 text-center text-black text-base font-bold">{item.products?.categories?.category_name || item.products?.category || '—'}</td>
                             <td className="border border-slate-300 p-3 text-center font-bold text-base text-black">{item.quantity}</td>
                             <td className="border border-slate-300 p-3 px-5 italic text-black text-[11px]"></td>
                         </tr>

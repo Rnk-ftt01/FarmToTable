@@ -30,7 +30,7 @@ export default function OrderDetailPage() {
     const loadOrder = async () => {
         const { data, error } = await supabase
             .from('orders')
-            .select('*, customers(*), customer_branches(*), order_items(*, products(*))')
+            .select('*, customers(*), customer_branches(*), order_items(*, products(*, categories(category_name)))')
             .eq('id', id)
             .single()
 
@@ -190,7 +190,7 @@ export default function OrderDetailPage() {
                                         {order.order_items.map((item: any) => (
                                             <tr key={item.id} className="table-row">
                                                 <td className="px-6 py-4 font-medium text-primary text-sm">{item.products?.product_description}</td>
-                                                <td className="px-6 py-4 font-medium text-primary text-sm">{item.products?.category}</td>
+                                                <td className="px-6 py-4 font-medium text-primary text-sm">{item.products?.categories?.category_name || item.products?.category || '—'}</td>
                                                 <td className="px-6 py-4 text-center font-medium text-primary text-sm">{item.quantity} {item.products?.uom}</td>
                                             </tr>
                                         ))}

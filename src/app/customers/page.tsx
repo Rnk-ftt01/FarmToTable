@@ -59,7 +59,7 @@ export default function CustomersPage() {
     const loadAll = async () => {
         const [{ data: custData }, { data: prodData }] = await Promise.all([
             supabase.from('customers').select('*, customer_products(id, products(product_description))').order('customer_name'),
-            supabase.from('products').select('id, product_description, unit_price, category').eq('is_active', true).order('category'),
+            supabase.from('products').select('id, product_description, unit_price, category, categories(category_name)').eq('is_active', true).order('category'),
         ])
         setCustomers(custData ?? [])
         setProductOptions(prodData ?? [])

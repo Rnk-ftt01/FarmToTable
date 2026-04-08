@@ -27,6 +27,7 @@ export default function CustomerDetailPage() {
     const [assignOpen, setAssignOpen] = useState(false)
     const [assignProductId, setAssignProductId] = useState(0)
     const [confirmRemoveProduct, setConfirmRemoveProduct] = useState<any>(null)
+    const [confirmDeleteProduct, setConfirmDeleteProduct] = useState<any>(null)
 
     // Branch modal
     const [branchOpen, setBranchOpen] = useState(false)
@@ -41,7 +42,7 @@ export default function CustomerDetailPage() {
     const loadCustomer = async () => {
         const { data: custData } = await supabase
             .from('customers')
-            .select('*, customer_products(*, products(*)), customer_branches(*), orders(id, order_number, order_date, status, total_amount)')
+            .select('*, customer_products(*, products(*, categories(category_name))), customer_branches(*), orders(id, order_number, order_date, status, total_amount)')
             .eq('id', id)
             .single()
         setCustomer(custData)
@@ -87,6 +88,17 @@ export default function CustomerDetailPage() {
         if (error) return toast.error(error.message)
         toast.success(cp.is_active ? 'Product deactivated for this customer' : 'Product activated for this customer')
         setConfirmRemoveProduct(null)
+        loadCustomer()
+    }
+
+    const handleDeleteProduct = async (cpId: number) => {
+        const { error } = await supabase
+            .from('customer_products')
+            .delete()
+            .eq('id', cpId)
+        if (error) return toast.error(error.message)
+        toast.success('Product unassigned')
+        setConfirmDeleteProduct(null)
         loadCustomer()
     }
 
@@ -205,14 +217,16 @@ export default function CustomerDetailPage() {
                                     (customer.customer_products ?? []).map((cp: any) => (
                                         <tr key={cp.id} className="table-row" style={{ opacity: cp.is_active ? 1 : 0.5 }}>
                                             <td className="px-4 py-3 font-medium text-xs" style={{ color: 'var(--text-primary)' }}>{cp.products?.product_description}</td>
-                                            <td className="px-4 py-3 text-xs" style={{ color: 'var(--text-secondary)' }}>{cp.products?.category}</td>
+                                            <td className="px-4 py-3 text-xs" style={{ color: 'var(--text-secondary)' }}>
+                                                {cp.products?.categories?.category_name || cp.products?.category || '—'}
+                                            </td>
                                             <td className="px-4 py-3 text-xs" style={{ color: 'var(--text-secondary)' }}>{cp.products?.uom}</td>
                                             <td className="px-4 py-3">
                                                 <span className={`px-2 py-0.5 rounded-full text-xs ${cp.is_active ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' : 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400'}`}>
                                                     {cp.is_active ? 'Active' : 'Inactive'}
                                                 </span>
                                             </td>
-                                            <td className="px-4 py-3">
+                                            <td className="px-4 py-3 flex gap-1">
                                                 <button
                                                     onClick={() => setConfirmRemoveProduct(cp)}
                                                     className="p-1.5 rounded-lg transition-colors hover:bg-black/5 dark:hover:bg-white/10"
@@ -220,6 +234,14 @@ export default function CustomerDetailPage() {
                                                     title={cp.is_active ? 'Deactivate' : 'Activate'}
                                                 >
                                                     {cp.is_active ? <ToggleRight size={16} /> : <ToggleLeft size={16} />}
+                                                </button>
+                                                <button
+                                                    onClick={() => setConfirmDeleteProduct(cp)}
+                                                    className="p-1.5 rounded-lg transition-colors hover:bg-red-50 dark:hover:bg-red-900/20"
+                                                    style={{ color: '#E74C3C' }}
+                                                    title="Delete"
+                                                >
+                                                    <Trash2 size={16} />
                                                 </button>
                                             </td>
                                         </tr>
@@ -393,6 +415,17 @@ export default function CustomerDetailPage() {
                 message={`${confirmRemoveProduct?.is_active ? 'Deactivate' : 'Activate'} "${confirmRemoveProduct?.products?.product_description}" for this customer?`}
                 confirmLabel={confirmRemoveProduct?.is_active ? 'Deactivate' : 'Activate'}
                 danger={confirmRemoveProduct?.is_active}
+            />
+
+            {/* Confirm delete product */}
+            <ConfirmDialog
+                open={!!confirmDeleteProduct}
+                onClose={() => setConfirmDeleteProduct(null)}
+                onConfirm={() => handleDeleteProduct(confirmDeleteProduct?.id)}
+                title="Unassign Product?"
+                message={`Permanently unassign "${confirmDeleteProduct?.products?.product_description}" from this customer?`}
+                confirmLabel="Delete"
+                danger
             />
 
             {/* Confirm delete branch (permanent) */}

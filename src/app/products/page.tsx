@@ -63,7 +63,14 @@ export default function ProductsPage() {
     const handleSave = async () => {
         if (!form.product_description || !form.category_id || !form.uom) return toast.error('All fields are required')
         setSaving(true)
-        const payload = { product_description: form.product_description, category_id: form.category_id, uom: form.uom, is_active: form.is_active }
+        const categoryName = categories.find(c => c.id === form.category_id)?.category_name || ''
+        const payload = {
+            product_description: form.product_description,
+            category_id: form.category_id,
+            category: categoryName,
+            uom: form.uom,
+            is_active: form.is_active
+        }
         const { error } = editProduct
             ? await supabase.from('products').update({ ...payload, updated_at: new Date().toISOString() }).eq('id', editProduct.id)
             : await supabase.from('products').insert(payload)
